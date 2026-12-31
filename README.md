@@ -7,6 +7,7 @@ Qwen4-35B-A3B 在 AMD Ryzen AI Max+ 395 上的优化推理框架。
 ## 简介
 
 hon6 是基于 llama.cpp 的分支，针对 AMD Ryzen AI Max+ 395（Strix Halo，gfx1151）优化，用来把 Qwen4-35B-A3B（架构名 qwen4exp）跑快。
+到release下载一键运行包，模型要到modelscope下载Qwen4-35B-A3B-hq-v34.gguf，放到model文件夹下运行“启动.bat”即可。
 
 ### 两个组成部分
 
