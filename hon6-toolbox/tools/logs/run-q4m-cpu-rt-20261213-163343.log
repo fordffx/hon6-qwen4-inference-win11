@@ -1,0 +1,19 @@
+环境 ｜ 子进程 HOME=C:\Users\FFX（没有 HOME，用 USERPROFILE 补）｜ HON6_MTP_VOCAB=0
+# 组合 cpu-rt ｜ PLE_ON=CPU ｜ HON6_RT=挂 ｜ 16:33:43
+# 本格 HON6_RT=C:\Users\FFX\Documents\openbot\qwen4-hon6-windows\20261210-12\build-hon6\bin\hon6rt.dll
+# 模型：C:\Users\FFX\Documents\openbot\hon6-Qwen4-35B-A3B-bf16\04-hq\out\Qwen4-35B-A3B-hq-v34.gguf ｜ ctx=528576 ｜ ngl=999 ｜ fa=on ｜ kv=f16/f16
+预检 ｜ 预算（注册表 VGM）= 64.0 GiB ｜ 整卡 WDDM 按进程求和 = 63.55 GiB ｜ 真实可用 = 0.45 GiB
+预检 ｜ 需要上卡 = 权重 24.75（模型合计 45.01，PLE 表 20.27，PLE_ON=CPU）+ KV 20.67（ctx 528576, -ctk/f16 -ctv/f16）+ 余量 13.00 = 58.42 GiB
+预检 ｜ 余量算法：实测口径（20261212-112901 四格回算）：MARGIN_FIXED_GB 13.00 + MARGIN_RATIO 0.0000 × 权重 24.75；那轮 T2 实测比 权重+KV 多占 11.95~13.91 GiB（与权重无关），旧口径 0+0.055 低估 10.2~12.6
+预检 ｜ 显存不够：差 57.97 GiB（建议：腾显存 / 降 ctx / 换档；本脚本不改 carve-out）
+预检 ｜ 提交内存：现在余 45.76 ｜ 要求 ≥ 24.27（PLE 放主机 要 20.27 + 下限 4.00）｜ 物理可用 37.42 GiB
+预检结论：不够
+
+--dry-run：不起服务（组合 cpu-rt 结论 = 不够）
+日志 LOG : C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\logs\run-q4m-cpu-rt-20261213-163343.log
+结果 JSON: C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\logs\result-q4m-cpu-rt-20261213-163343.json
+
+本轮完成 0/1 组合 ｜ 其它 llama-server：无 ｜ Strata pid：[16044, 22500, 23244]
+索引 JSON: C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\logs\index-q4m-20261213-163343.json
+日志 LOG : C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\logs\run-q4m-cpu-rt-20261213-163343.log
+结果 JSON: C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\logs\result-q4m-cpu-rt-20261213-163343.json

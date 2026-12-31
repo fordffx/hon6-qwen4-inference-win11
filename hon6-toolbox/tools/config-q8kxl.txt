@@ -1,0 +1,40 @@
+# ============================================================
+# 20261213-03 ｜ 公网 UD-Q8_K_XL 档实测（直引本机 .lmstudio 两片，不复制不下载）
+# 口径抄 20261211-12/config-f16kv.txt：NGL 999 / ctx 20000 / fa on / KV=f16 / PLE=CPU / 挂 hon6rt
+# 预期：hon6t 白名单不收 bf16（ffn_down_shexp / hc_attn_up / hc_ffn_up 各 40 个）→ 日志应打「创建失败」+「生成退回 llama.cpp」
+# ============================================================
+TIER    = gpu
+
+# 分片第一片：脚本按 -00001-of-00002 自动统计两片合计与 PLE 表所在片
+MODEL = C:\Users\FFX\.lmstudio\models\unsloth\Qwen4-35B-A3B-GGUF\Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+
+NGL        = 999
+DEVICE     =
+BATCH      = 2048
+UBATCH     = 512
+FLASH_ATTN = on
+KV_TYPE_K  = f16
+KV_TYPE_V  = f16
+PARALLEL   = 1
+LOAD_MODE  =
+
+PLE_ON     = CPU
+PLE_TENSOR = per_layer_token_embd.weight
+PLE_BUFT   =
+OT_TYPES   = CPU,ROCm0
+
+# 挂载检查的证据要从这条来：让服务真去 attempt 挂 hon6rt
+HON6_RT      = C:\Users\FFX\Documents\openbot\qwen4-hon6-windows\20261210-12\build-hon6\bin\hon6rt.dll
+HON6_NDRAFT  = 1
+HON6_MTP_NV  = 65536
+HON6_MTP_VOCAB = 0
+
+CARVEOUT_TOL_GB = 4
+MARGIN_FIXED_GB = 13.0
+MARGIN_RATIO    = 0.0
+COMMIT_MIN_GB   = 4
+
+PP_POINTS       = 1024,4096,16384
+GEN_TOKENS      = 128
+CTX             = 20000
+MATRIX          = cpu-rt

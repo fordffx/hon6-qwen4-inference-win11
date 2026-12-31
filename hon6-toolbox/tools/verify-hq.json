@@ -1,0 +1,63 @@
+{
+ "file": "C:\\Users\\FFX\\Documents\\openbot\\hon6-Qwen4-35B-A3B-bf16\\04-hq\\out\\Qwen4-35B-A3B-hq-v34.gguf",
+ "bytes": 48333382240,
+ "est_GiB": 45.289,
+ "actual_GiB": 45.014,
+ "dev_pct": -0.607,
+ "criteria": {
+  "file": [
+   "C:\\Users\\FFX\\Documents\\openbot\\hon6-Qwen4-35B-A3B-bf16\\04-hq\\out\\Qwen4-35B-A3B-hq-v34.gguf"
+  ],
+  "arch": "qwen4exp",
+  "tensors": 912,
+  "bytes": 48333382240,
+  "type_histogram": {
+   "q4_k": 161,
+   "f32": 335,
+   "q8_0": 2,
+   "q6_k": 309,
+   "q5_k": 82,
+   "f16": 1,
+   "bf16": 22
+  },
+  "n_layer_checked": 40,
+  "criterion_A_dims": {
+   "pass": true,
+   "values": {
+    "embedding_length": 2048,
+    "hyper_connection.count": 4,
+    "hyper_connection.low_rank": 256,
+    "expert_feed_forward_length": 512,
+    "expert_shared_feed_forward_length": 512
+   }
+  },
+  "criterion_B_layer_types": {
+   "pass": true,
+   "offending": {},
+   "examples": []
+  },
+  "criterion_C_gate_up_same_type": {
+   "pass": true,
+   "mismatch_layers": []
+  },
+  "criterion_D_token_embd": {
+   "pass": true,
+   "type": [
+    "q8_0"
+   ]
+  },
+  "nextn_tensors": {
+   "count": 6,
+   "names": [
+    "blk.40.nextn.eh_proj.weight",
+    "blk.40.nextn.enorm.weight",
+    "blk.40.nextn.hc_head_down.weight",
+    "blk.40.nextn.hc_head_norm.weight",
+    "blk.40.nextn.hc_head_up.weight",
+    "blk.40.nextn.hnorm.weight"
+   ]
+  },
+  "dense4_pattern": true,
+  "would_mount": true
+ }
+}

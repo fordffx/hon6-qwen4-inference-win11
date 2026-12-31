@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Qwen4 · hq-v34 本地对话（离线）</title>
+<style>
+  :root { --bg:#14161a; --fg:#e8eaed; --mut:#8b93a1; --bd:#2b2f37; --ac:#4a9eda; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif; }
+  header { padding:12px 16px; border-bottom:1px solid var(--bd); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  header b { font-size:15px; }
+  header .st { color:var(--mut); font-size:13px; }
+  input[type=text],input[type=number],textarea { background:#1b1e23; color:var(--fg); border:1px solid var(--bd); border-radius:6px; padding:7px 9px; font:inherit; }
+  input.w { width:210px; }
+  #log { padding:16px; max-width:900px; margin:0 auto; }
+  .msg { margin:0 0 12px; padding:10px 12px; border-radius:8px; border:1px solid var(--bd); white-space:pre-wrap; word-wrap:break-word; }
+  .u { background:#1d2733; }
+  .a { background:#1b1e23; }
+  .m { color:var(--mut); font-size:12px; margin-top:6px; }
+  form { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--bd); position:sticky; bottom:0; background:var(--bg); max-width:900px; margin:0 auto; }
+  form textarea { flex:1; min-height:48px; resize:vertical; }
+  button { background:var(--ac); color:#fff; border:0; border-radius:6px; padding:0 16px; font:inherit; cursor:pointer; }
+  button.g { background:#2b2f37; color:var(--fg); }
+  .err { color:#ff7b72; }
+</style>
+</head>
+<body>
+<header>
+  <b>Qwen4 · hq-v34（本地离线）</b>
+  <label>端口 <input id="port" class="w" type="text" value="8080"></label>
+  <label>最大字数 <input id="maxt" type="number" value="512" style="width:80px"></label>
+  <button class="g" id="ping">测试连接</button>
+  <span class="st" id="st">端口每次随机，以启动日志那行 <code>接口 ｜ http://127.0.0.1:&lt;端口&gt;/v1/chat/completions</code> 为准 ｜ 当前填的是 http://127.0.0.1:<span id="porth">8080</span></span>
+  <span class="st">不知道端口？在本包目录跑 <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\q4m.ps1 status</code>，它会直接打「当前端口 = N」</span>
+</header>
+<div id="log"></div>
+<form id="f">
+  <textarea id="q" placeholder="输入内容，Enter 发送，Shift+Enter 换行"></textarea>
+  <button type="submit" id="go">发送</button>
+  <button type="button" class="g" id="clr">清空</button>
+</form>
+<script>
+// 纯前端，不联网：只打本机服务的 /v1/chat/completions
+var hist = [];
+function port() { var v = document.getElementById('port').value.trim().replace(/[^0-9]/g,''); return v || '8080'; }
+function base() { return 'http://127.0.0.1:' + port(); }
+function say(cls, txt, meta) {
+  var d = document.createElement('div'); d.className = 'msg ' + cls;
+  d.textContent = txt;
+  if (meta) { var m = document.createElement('div'); m.className = 'm'; m.textContent = meta; d.appendChild(m); }
+  document.getElementById('log').appendChild(d);
+  window.scrollTo(0, document.body.scrollHeight);
+  return d;
+}
+function sync() { document.getElementById('porth').textContent = port(); }
+document.getElementById('port').addEventListener('input', sync);
+// 拿当前端口：在本包目录里跑 powershell -NoProfile -ExecutionPolicy Bypass -File .\q4m.ps1 status
+var STATUS_CMD = 'powershell -NoProfile -ExecutionPolicy Bypass -File .\\q4m.ps1 status';
+
+async function diagnose() {
+  // 三种失败分开判：连不上（服务没起 / 端口填错） vs 能连上但被跨源拦（页面从 file:// 打开）
+  var u = base() + '/health';
+  try {
+    var r = await fetch(u, { mode: 'cors' });
+    return { kind: 'ok', http: r.status, body: await r.text() };
+  } catch (eCors) {
+    try {
+      await fetch(u, { mode: 'no-cors' });   // 不读响应：能解析说明端口上有服务
+      return { kind: 'cors', why: String(eCors) };
+    } catch (e2) {
+      return { kind: 'refused', why: String(eCors) };
+    }
+  }
+}
+
+document.getElementById('ping').onclick = async function () {
+  sync();
+  var d = say('a', '正在测试 ' + base() + '/health …');
+  var r = await diagnose();
+  if (r.kind === 'ok') { d.textContent = '连接成功（HTTP ' + r.http + '）：' + r.body; return; }
+  d.className = 'msg err';
+  if (r.kind === 'cors') {
+    d.textContent = '端口上有服务，但这个页面被浏览器按跨源拦掉了（页面是从 file:// 直接打开的）。'
+      + '\n下一步：换 Chrome/Edge 再试一次；还是不行就先用 curl 式验证——在本包目录跑 ' + STATUS_CMD
+      + '，看它回显的 /health 是不是 200（脚本侧能通就说明是浏览器拦页面，不是服务的问题）。';
+  } else {
+    d.textContent = '连不上 http://127.0.0.1:' + port() + '（要么服务没在跑，要么端口填的是上一次的旧端口）。'
+      + '\n下一步：在本包目录跑 ' + STATUS_CMD
+      + ' —— 它会打出「状态 ｜ 当前端口 = N」，把那个 N 填到左边；它说「没有 pid 记录 / pid 不存在」就先双击 启动.bat。';
+  }
+};
+document.getElementById('clr').onclick = function () { hist = []; document.getElementById('log').innerHTML = ''; };
+document.getElementById('f').onsubmit = async function (ev) {
+  ev.preventDefault();
+  var q = document.getElementById('q').value.trim();
+  if (!q) return;
+  document.getElementById('q').value = '';
+  say('u', q); hist.push({ role: 'user', content: q });
+  var box = say('a', '生成中…');
+  document.getElementById('go').disabled = true;
+  try {
+    var body = { model: 'q4m', messages: hist, max_tokens: parseInt(document.getElementById('maxt').value, 10) || 512, temperature: 0.7, stream: false };
+    var t0 = Date.now();
+    var r = await fetch(base() + '/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var j = await r.json();
+    if (!r.ok) throw new Error(j.error && (j.error.message || JSON.stringify(j.error)) || ('HTTP ' + r.status));
+    var txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '(空回复)';
+    hist.push({ role: 'assistant', content: txt });
+    var ms = Date.now() - t0, u = j.usage || {};
+    box.textContent = txt;
+    var m = document.createElement('div'); m.className = 'm';
+    m.textContent = '耗时 ' + ms + ' ms ｜ 生成 ' + (u.completion_tokens || 0) + ' token' +
+      (u.completion_tokens ? ' ≈ ' + (u.completion_tokens / (ms / 1000)).toFixed(1) + ' tok/s' : '');
+    box.appendChild(m);
+  } catch (e) {
+    box.className = 'msg err';
+    var dg = await diagnose();
+    box.textContent = '请求失败：' + e + (dg.kind === 'ok' ? '' :
+      (dg.kind === 'cors' ? '\n端口上有服务但页面被跨源拦（file:// 打开）' : '\n连不上这个端口：先跑 ' + STATUS_CMD + ' 拿当前端口，或双击 启动.bat'));
+  }
+  document.getElementById('go').disabled = false;
+};
+document.getElementById('q').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('f').requestSubmit(); }
+});
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# ============================================================
+# 自包含 bundle 的运行配置（20261213-06）
+# 所有路径都相对本文件所在目录，不要写盘符绝对路径。
+# 主口径：hq-v34（注意力/超连接/SSM 输出=q6_K、词嵌入=q8_0、专家族保持 q5_K/q6_K/q4_K）
+#         + KV=f16 + PLE 大表放主机 + 挂 hon6 引擎；实测 tg=145.1 @ctx 528576（512K 档）
+# ============================================================
+
+MODEL = model\Qwen4-35B-A3B-hq-v34.gguf
+
+# ---------- 上卡参数 ----------
+NGL        = 999
+CTX        = 524288
+BATCH      = 2048
+UBATCH     = 512
+FLASH_ATTN = on
+KV_TYPE_K  = f16           # hon6 引擎要求 K/V 必须是 f16（q8_0 会被逐层拒绝，引擎整条不跑）
+KV_TYPE_V  = f16
+PARALLEL   = 1
+
+# ---------- PLE 大表放哪 ----------
+# CPU = 省 20.3 GiB 显存（实测对速度无收益，所以主口径就是它）；GPU = 会崩，别改
+PLE_ON     = CPU
+PLE_TENSOR = per_layer_token_embd.weight
+PLE_BUFT   =                # 留空 = 自动（CPU→CPU、GPU→ROCm0）
+
+# ---------- hon6 引擎 ----------
+HON6_RT      = bin\hon6rt.dll
+HON6_NDRAFT  = 1
+HON6_MTP_NV  = 65536
+HON6_MTP_VOCAB = 0          # 草稿子词表文件本机没有，显式关掉（配合 HOME 补丁）
+
+# ---------- 预检 ----------
+# 余量口径：实测「权重之外还要占」11.95~13.91 GiB，与权重大小无关 → 固定 13.0，不用比率
+MARGIN_FIXED_GB = 13.0
+MARGIN_RATIO    = 0.0
+COMMIT_MIN_GB   = 4
+CARVEOUT_EXPECT_GB = 64     # 你自己设的 carve-out；与注册表实测差超过容差就拒绝启动
+CARVEOUT_TOL_GB    = 4
+
+# ---------- 端口（0 = 自动挑空闲端口）----------
+PORT = 63347

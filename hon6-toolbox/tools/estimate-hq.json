@@ -1,0 +1,24 @@
+{
+ "est_GiB": 45.289,
+ "on_gpu_GiB": 25.023,
+ "recipe_overrides": {
+  "ffn_gate_exps": "q5_k",
+  "ffn_up_exps": "q5_k",
+  "ffn_down_exps": "q6_k",
+  "ffn_gate_shexp": "q4_k",
+  "ffn_up_shexp": "q4_k",
+  "ffn_down_shexp": "q4_k",
+  "attn_q": "q6_k",
+  "attn_k": "q6_k",
+  "attn_v": "q6_k",
+  "attn_output": "q6_k",
+  "attn_qkv_gate": "q6_k",
+  "hc_attn_up": "q6_k",
+  "hc_ffn_up": "q6_k",
+  "hc_attn_down_inject": "q6_k",
+  "hc_ffn_down_inject": "q6_k",
+  "ssm_out": "q6_k",
+  "token_embd": "q8_0",
+  "per_layer_token_embd": "q8_0"
+ }
+}

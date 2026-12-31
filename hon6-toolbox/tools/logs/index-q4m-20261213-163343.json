@@ -1,0 +1,19 @@
+{
+ "task": "20261211-05",
+ "ts": "20261213-163343",
+ "plan": [
+  {
+   "combo": "cpu-rt",
+   "ple_on": "CPU",
+   "hon6_rt": true
+  }
+ ],
+ "done": 0,
+ "log": "C:\\Users\\FFX\\Documents\\openbot\\hon6-toolbox\\tools\\logs\\run-q4m-cpu-rt-20261213-163343.log",
+ "combo_logs": [
+  "C:\\Users\\FFX\\Documents\\openbot\\hon6-toolbox\\tools\\logs\\run-q4m-cpu-rt-20261213-163343.log"
+ ],
+ "combo_jsons": [
+  "C:\\Users\\FFX\\Documents\\openbot\\hon6-toolbox\\tools\\logs\\result-q4m-cpu-rt-20261213-163343.json"
+ ]
+}

@@ -1,0 +1,60 @@
+# ============================================================
+# 上卡档（gpu tier）：只写需要覆盖安全档的项，其余沿用 config.txt
+# 前提：用户已腾出提交内存，并且允许建 GPU 上下文（会逐出正在服务的 Strata 模型）
+# 启动前 p3.py 会先预检（gpumem.exe + WDDM + 注册表 + 提交内存），不够就直接拒绝
+# ============================================================
+TIER    = gpu
+
+# ---------- 模型：本机现成的 62.3 GB 分片（不必自己量化）----------
+# 这是 20261211-03 的 P1 产物（单文件，120 个 bf16 → q8_0，四条挂载判据全过）；要对照原始分片就换回 .lmstudio 那对文件（分片必须喂第一片）
+MODEL = C:\Users\FFX\Documents\openbot\qwen4-hon6-windows\20261211-03\out\Qwen4-35B-A3B-hon6q8.gguf
+
+# ---------- 上卡参数 ----------
+NGL        = 999             # 全部层上卡（999 = 上游惯例的「能上全上」）
+DEVICE     =                 # 留空 = llama.cpp 自选设备（写 none 就退成 CPU 档）
+
+BATCH      = 2048
+UBATCH     = 512
+FLASH_ATTN = on              # 上卡必开：FA 开着 KV 才省
+KV_TYPE_K  = q8_0            # -ctk：q8_0 相对 f16 省一半（要 f32/f16 组合改这里并同步 KV_TYPE_K/V）
+KV_TYPE_V  = q8_0            # -ctv
+PARALLEL   = 1               # 先单路；多路与 hon6rt 的多路生成一起测（新 main 有 hon6rt_generate_multi）
+# 这棵 hon6 没有 --mlock，用 -lm/--load-mode：留空=auto(mmap)；mmap+mlock=钉死物理内存（提交内存要够）
+LOAD_MODE  =
+
+# ---------- PLE 大表放哪（实测 21.76 GB，Q8_0，整张在第二片）----------
+PLE_ON     = CPU             # CPU = 省 20.3 GiB 显存，但要主机侧 20.3 GiB 常驻；GPU = 吃显存
+PLE_TENSOR = per_layer_token_embd.weight
+# PLE_ON 只是口语：真正送进 --override-tensor 的是 buffer type 名（本机实测只有 CPU / ROCm0，
+# 写 GPU 会被参数解析直接拒绝，见 common/arg.cpp:243-256）。脚本自动映射 CPU→CPU、GPU→ROCm0；
+# PLE_BUFT 可手工指定，OT_TYPES 是预检白名单（以服务端 'Available buffer types:' 的打印为准）。
+PLE_BUFT   =                 # 留空 = 自动映射
+OT_TYPES   = CPU,ROCm0       # 预检白名单
+
+# ---------- hon6 接入（这一步才真的建 HIP 上下文）----------
+HON6_RT      = C:\Users\FFX\Documents\openbot\qwen4-hon6-windows\20261210-12\build-hon6\bin\hon6rt.dll
+# HON6_CTX     = 32768   # 12 号 0b：删掉。它经 HON6_RT_CTX 把 hon6t 的 n_ctx 抬到 32768，
+# 而服务端 slot 只有 20224（server-context.cpp:2295/2308）→ 白建约 62% 的 KV/索引缓冲。
+# 想做上下文 A/B 时再显式取消注释。
+HON6_NDRAFT  = 1
+HON6_MTP_NV  = 65536
+
+# ---------- 防呆（真跑前要用户输入的数值）----------
+# 真跑前脚本会要求输入「你自己设置的 carve-out（GiB）」。与注册表实测差超过这个容差就拒绝启动。
+CARVEOUT_TOL_GB = 4
+
+# ---------- 预检余量（改用 19 号真跑的实测值，不再用 17 的两点带宽）----------
+# 依据：20261210-19/logs/result-q4-20261211-073132.json →
+#   measured_vs_planned.residency_minus_weights_GiB = 2.757（本 pid T2 − 计划权重）
+#   其中 KV(q8_0, 32K) 计划 0.68 → 图与缓冲等「权重之外」的固定开销 = 2.757 − 0.68 = 2.08 GiB
+#   recompute_MARGIN_GB = 0.055（= 2.077 / 权重 37.75）
+# 模型：MARGIN = MARGIN_FIXED_GB + MARGIN_RATIO × 权重 GiB
+MARGIN_FIXED_GB = 13.0          # 20261211-22 按 20261212-112901 四格实测重算：权重之外（减 KV）实测多占 11.95~13.91 GiB
+MARGIN_RATIO    = 0.0           # 与权重大小无关 → 固定值；旧值 0+0.055 会低估 10.2~12.6 GiB
+COMMIT_MIN_GB   = 4
+
+# ---------- 测量档（2×2 组合要跑的上下文与长度）----------
+PP_POINTS       = 1024,4096,16384    # prefill 三点，用 /tokenize 精确切
+GEN_TOKENS      = 128                # decode 长度
+CTX             = 20000              # 比 16384 的 prefill 略大，保证三点都不用截断
+MATRIX          = cpu-rt,cpu-nort,gpu-rt,gpu-nort

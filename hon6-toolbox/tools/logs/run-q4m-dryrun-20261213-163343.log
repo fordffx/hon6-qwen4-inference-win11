@@ -1,0 +1,6 @@
+环境 ｜ 子进程 HOME=C:\Users\FFX（没有 HOME，用 USERPROFILE 补）｜ HON6_MTP_VOCAB=0
+# 20261211-12 上卡测量版 · 2026-12-13 16:33:43 ｜ 配置：C:\Users\FFX\Documents\openbot\hon6-toolbox\tools\config-hq.txt
+# 模型：C:\Users\FFX\Documents\openbot\hon6-Qwen4-35B-A3B-bf16\04-hq\out\Qwen4-35B-A3B-hq-v34.gguf
+# 在场 Strata pid：[16044, 22500, 23244]
+
+本轮组合清单：[{"combo": "cpu-rt", "ple_on": "CPU", "hon6_rt": true}]

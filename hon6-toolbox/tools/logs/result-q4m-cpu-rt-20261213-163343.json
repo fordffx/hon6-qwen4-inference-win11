@@ -1,0 +1,95 @@
+{
+ "task": "20261211-12",
+ "combo": "cpu-rt",
+ "ple_on": "CPU",
+ "hon6_rt_requested": true,
+ "set_overrides": {},
+ "hon6_rt_in_use": "C:\\Users\\FFX\\Documents\\openbot\\qwen4-hon6-windows\\20261210-12\\build-hon6\\bin\\hon6rt.dll",
+ "started_at": "2026-12-13T16:33:43",
+ "config": {
+  "file": "C:\\Users\\FFX\\Documents\\openbot\\hon6-toolbox\\tools\\config-hq.txt",
+  "model": "C:\\Users\\FFX\\Documents\\openbot\\hon6-Qwen4-35B-A3B-bf16\\04-hq\\out\\Qwen4-35B-A3B-hq-v34.gguf",
+  "ngl": "999",
+  "ctx": "528576",
+  "flash_attn": "on",
+  "kv_k": "f16",
+  "kv_v": "f16",
+  "parallel": "1",
+  "ple_tensor": "per_layer_token_embd.weight",
+  "hon6_rt": "C:\\Users\\FFX\\Documents\\openbot\\qwen4-hon6-windows\\20261210-12\\build-hon6\\bin\\hon6rt.dll",
+  "threads": "",
+  "device": "(auto)",
+  "margin_fixed_GB": "13.0",
+  "margin_ratio": "0.0",
+  "pp_points": "1024,4096,16384",
+  "gen_tokens": "128"
+ },
+ "ot_effective": "per_layer_token_embd.weight=CPU",
+ "ot_buft": "CPU",
+ "ple_on_requested": "CPU",
+ "launcher_env": {
+  "HOME": "C:\\Users\\FFX",
+  "HOME_source": "没有 HOME，用 USERPROFILE 补",
+  "HON6_MTP_VOCAB": "0",
+  "parent_has_HOME": false,
+  "parent_has_USERPROFILE": true
+ },
+ "preflight": {
+  "ok": false,
+  "cpu_only": false,
+  "budget_registry_GiB": 64.0,
+  "wddm_total_used_GiB": 63.55,
+  "device_free_GiB": 0.45,
+  "commit_free_GiB": 45.76,
+  "phys_avail_GiB": 37.42,
+  "model_GiB": 45.01,
+  "ple_GiB": 20.27,
+  "weights_on_gpu_GiB": 24.75,
+  "kv_GiB": 20.67,
+  "margin_GB": 13.0,
+  "margin_basis": "实测口径（20261212-112901 四格回算）：MARGIN_FIXED_GB 13.00 + MARGIN_RATIO 0.0000 × 权重 24.75；那轮 T2 实测比 权重+KV 多占 11.95~13.91 GiB（与权重无关），旧口径 0+0.055 低估 10.2~12.6",
+  "need_gpu_GiB": 58.42,
+  "need_commit_GiB": 24.27,
+  "model": {
+   "model": "C:\\Users\\FFX\\Documents\\openbot\\hon6-Qwen4-35B-A3B-bf16\\04-hq\\out\\Qwen4-35B-A3B-hq-v34.gguf",
+   "exists": true,
+   "total_GiB": 45.01,
+   "ple_GiB": 20.27,
+   "on_gpu_GiB": 24.75,
+   "splits": 1,
+   "arch": "qwen4exp",
+   "note": "",
+   "arch_params": {
+    "block_count": 41,
+    "attention.head_count_kv": 2,
+    "attention.head_count": 16,
+    "embedding_length": 2048,
+    "nextn_predict_layers": 1
+   }
+  },
+  "kv": {
+   "ctx": 528576,
+   "n_layer": 41,
+   "n_head_kv": 2,
+   "head_dim": 128,
+   "GiB": 20.67,
+   "note": ""
+  },
+  "lines": [
+   "预算（注册表 VGM）= 64.0 GiB ｜ 整卡 WDDM 按进程求和 = 63.55 GiB ｜ 真实可用 = 0.45 GiB",
+   "需要上卡 = 权重 24.75（模型合计 45.01，PLE 表 20.27，PLE_ON=CPU）+ KV 20.67（ctx 528576, -ctk/f16 -ctv/f16）+ 余量 13.00 = 58.42 GiB",
+   "余量算法：实测口径（20261212-112901 四格回算）：MARGIN_FIXED_GB 13.00 + MARGIN_RATIO 0.0000 × 权重 24.75；那轮 T2 实测比 权重+KV 多占 11.95~13.91 GiB（与权重无关），旧口径 0+0.055 低估 10.2~12.6",
+   "显存不够：差 57.97 GiB（建议：腾显存 / 降 ctx / 换档；本脚本不改 carve-out）",
+   "提交内存：现在余 45.76 ｜ 要求 ≥ 24.27（PLE 放主机 要 20.27 + 下限 4.00）｜ 物理可用 37.42 GiB"
+  ]
+ },
+ "exit_code": 3,
+ "error_first_line": null,
+ "finished_at": "2026-12-13T16:33:46",
+ "other_llama_servers_after": {},
+ "strata_pids_after": {
+  "22500": "strata",
+  "23244": "strata-desktop",
+  "16044": "strata-vision-hip"
+ }
+}
